@@ -1,0 +1,13 @@
+{
+  "name": "arabic-ai-chatbot",
+  "version": "1.0.0",
+  "description": "Arabic AI chatbot demo for businesses: editable knowledge base, Arabic normalization, optional AI fallback, WhatsApp handoff",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/engine.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "author": "Abdulaleem Al-Rofaid"
+}
