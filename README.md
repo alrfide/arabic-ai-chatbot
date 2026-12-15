@@ -1,3 +1,28 @@
+<!-- cover-section:start -->
+<p align="center"><img src="docs/cover.png" alt="شات بوت عربي للأعمال — Arabic AI Chatbot" width="100%"></p>
+
+## شات بوت عربي للأعمال — Arabic AI Chatbot
+
+شات بوت عربي للصيدليات والمطاعم والمحلات والعيادات يرد على العملاء عن الأسعار والدوام والتوصيل والموقع.
+
+### المشكلة
+أسئلة متكررة طوال اليوم ورد متأخر يعني مبيعات ضائعة.
+
+### الحل
+بوت يفهم العربية كما يكتبها العميل حتى مع اختلاف الإملاء، يرد فوراً على مدار الساعة، ويحوّل ما لا يعرفه إلى واتساب بدل اختراع إجابة.
+
+### أمثلة ومميزات
+- «كم سعر الدواء؟» → سعر + موعد توصيل
+- «وين موقعكم؟» → العنوان والموقع
+- تصعيد ذكي لواتساب.
+
+**التقنيات:** Python، معالجة نص عربي، واجهة RTL.
+
+> Arabic chatbot for pharmacies, restaurants, shops and clinics. Answers prices, hours, delivery and location instantly, understands real-world Arabic spelling, and hands off unknown questions to WhatsApp instead of inventing answers. Tech: Python, Arabic text processing, RTL UI.
+
+---
+<!-- cover-section:end -->
+
 # Arabic AI Chatbot — شات بوت عربي للأعمال
 
 شات بوت عربي جاهز للصيدليات والمطاعم والمحلات والعيادات: يرد على عملائك بالعربية
