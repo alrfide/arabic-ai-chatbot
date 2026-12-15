@@ -18,6 +18,13 @@ test("matches delivery and prices intents", () => {
   assert.equal(matchIntent("بكم هذا الدواء").intent, "prices");
 });
 
+test("suffix of a longer word does not trigger an intent", () => {
+  // «عندكم» contains «كم» but is not asking about price
+  assert.equal(matchIntent("عندكم فيتامين د؟").intent, null);
+  assert.equal(matchIntent("كم الاسعار؟").intent, "prices");
+  assert.equal(matchIntent("وين موقعكم؟").intent, "location");
+});
+
 test("unknown question falls back to WhatsApp handoff", async () => {
   const r = await reply("ما رأيك في مباراة الأمس؟");
   assert.equal(r.intent, "handoff");
