@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شات بوت عربي — عرض تجريبي حي</title>
+<meta name="description" content="شات بوت عربي للأعمال يرد عن الأسعار والدوام والتوصيل والموقع ويفهم اختلاف الإملاء — جرّبه بنفسك.">
+<style>
+  :root{--bg:#0d0f14;--card:#171b26;--border:#232939;--text:#f2f0e9;--muted:#a7adbd;--gold:#c9a227}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem}
+  h1{font-size:1.6rem;margin-bottom:.4rem} h1 span{color:var(--gold)}
+  p.sub{color:var(--muted);margin-bottom:1.5rem;text-align:center;line-height:1.8}
+  .chat{width:min(560px,100%);background:var(--card);border:1px solid var(--border);
+    border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+  .messages{height:380px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+  .msg{max-width:82%;padding:.6rem 1rem;border-radius:14px;line-height:1.7;white-space:pre-wrap}
+  .msg.bot{background:#1f2536;align-self:flex-start;border-bottom-right-radius:4px}
+  .msg.user{background:var(--gold);color:#141414;align-self:flex-end;border-bottom-left-radius:4px}
+  .quick{display:flex;gap:.5rem;flex-wrap:wrap;padding:0 1rem 1rem}
+  .quick button{background:none;border:1px solid var(--border);color:var(--muted);
+    border-radius:999px;padding:.3rem .9rem;cursor:pointer;font-family:inherit}
+  .quick button:hover{border-color:var(--gold);color:var(--gold)}
+  form{display:flex;gap:.5rem;padding:1rem;border-top:1px solid var(--border)}
+  input{flex:1;background:#0d0f14;border:1px solid var(--border);border-radius:999px;
+    color:var(--text);padding:.65rem 1.1rem;font-family:inherit;font-size:1rem}
+  input:focus{outline:none;border-color:var(--gold)}
+  form button{background:var(--gold);color:#141414;border:none;border-radius:999px;
+    padding:.65rem 1.6rem;font-weight:700;cursor:pointer;font-family:inherit}
+  footer{color:var(--muted);margin-top:1.5rem;font-size:.9rem;text-align:center;line-height:1.9}
+  footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+<h1>شات بوت <span>عربي</span> — عرض تجريبي حي</h1>
+<p class="sub">هذا نموذج يعمل فعلاً في متصفحك لنشاط مثالي (صيدلية).<br>
+جرّب: اسأل عن الأسعار أو مواعيد الدوام أو التوصيل، حتى بأخطاء إملائية بسيطة مثل «الاسعار» أو «مواعيــد».</p>
+<div class="chat">
+  <div class="messages" id="messages"></div>
+  <div class="quick">
+    <button data-q="ما مواعيد الدوام؟">مواعيد الدوام</button>
+    <button data-q="هل يوجد توصيل؟">التوصيل</button>
+    <button data-q="كم الاسعار؟">الأسعار</button>
+    <button data-q="اين موقعكم؟">الموقع</button>
+  </div>
+  <form id="form">
+    <input id="input" placeholder="اكتب رسالتك بالعربية…" autocomplete="off">
+    <button type="submit">إرسال</button>
+  </form>
+</div>
+<footer>عرض من عبد العليم الرفيد — مطور مواقع عربية RTL ولوحات تحكم للأنشطة الصغيرة<br>
+  <a href="https://app.ureed.com/profile/251260">Ureed</a> ·
+  <a href="https://github.com/alrfide">GitHub</a> ·
+  <a href="https://github.com/alrfide/arabic-ai-chatbot">الكود والمشكلة والحل</a>
+</footer>
+<script>
+  // Static demo: same normalization + intent matching as src/engine.js,
+  // with the example knowledge base inlined so the demo runs anywhere.
+  var KB = {"business":{"name":"صيدلية النور (مثال قابل للتحرير)"},"intents":[
+    {"keywords":["مرحبا","السلام عليكم","اهلا","صباح الخير","مساء الخير","هلا"],"name":"greeting","reply":"أهلاً وسهلاً بك في صيدلية النور. كيف أقدر أساعدك اليوم؟ اسألني عن الأسعار أو مواعيد الدوام أو التوصيل."},
+    {"keywords":["مواعيد","دوام","متى تفتح","متى تغلق","ساعات العمل","مفتوح"],"name":"hours","reply":"دوامنا يومياً من 8 صباحاً حتى 11 مساءً، والجمعة من 4 عصراً حتى 11 مساءً."},
+    {"keywords":["توصيل","شحن","توصلون","delivery"],"name":"delivery","reply":"نوصل داخل ذمار خلال ساعة برسوم 500 ريال، والتوصيل مجاني للطلبات فوق 10000 ريال. أرسل طلبك عبر واتساب وسنؤكده فوراً."},
+    {"keywords":["سعر","اسعار","كم","ثمن","بكم"],"name":"prices","reply":"أسعارنا محدثة في الكتالوج، وتظهر كاملة بعد تسجيل الدخول بحساب معتمد. أخبرني باسم المنتج الذي تبحث عنه وسأتحقق من توفره."},
+    {"keywords":["عنوان","موقع","اين","مكانكم","الفرع"],"name":"location","reply":"موقعنا في ذمار، خط المغرب، بجانب السوق المركزي. نتشرف بزيارتك."},
+    {"keywords":["طلب","اطلب","شراء","اريد","احتاج"],"name":"order","reply":"بكل سرور. أرسل اسم المنتج والكمية عبر واتساب وسنجهز طلبك ونؤكد السعر النهائي قبل التوصيل."},
+    {"keywords":["شكرا","مشكور","يعطيك العافية","تمام"],"name":"thanks","reply":"العفو، سعداء بخدمتك. لا تتردد في سؤالنا في أي وقت."}
+  ]};
+  function normalize(text) {
+    return String(text || "")
+      .replace(/[ً-ٰٟ]/g, "")
+      .replace(/ـ/g, "")
+      .replace(/[إأآا]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/ى/g, "ي")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+  function stem(word) {
+    var w = word;
+    if (w.indexOf("و") === 0 && w.length > 3) w = w.slice(1);
+    if (w.indexOf("ال") === 0 && w.length > 4) w = w.slice(2);
+    return w;
+  }
+  function keywordMatches(tokens, nkw) {
+    var words = nkw.split(" ").map(stem);
+    for (var i = 0; i + words.length <= tokens.length; i++) {
+      var ok = words.every(function (w, j) {
+        var t = stem(tokens[i + j]);
+        return t === w || (w.length >= 3 && t.indexOf(w) === 0);
+      });
+      if (ok) return true;
+    }
+    return false;
+  }
+  function replyFor(message) {
+    var normalized = normalize(message), best = null, bestScore = 0;
+    var tokens = normalized.split(" ").filter(Boolean);
+    KB.intents.forEach(function (intent) {
+      var score = 0;
+      intent.keywords.forEach(function (kw) {
+        var nkw = normalize(kw);
+        if (nkw && keywordMatches(tokens, nkw)) score += nkw.split(" ").length;
+      });
+      if (score > bestScore) { best = intent; bestScore = score; }
+    });
+    if (best) return best.reply;
+    return "شكراً لرسالتك. لم أجد إجابة جاهزة لسؤالك، لكن فريقنا يرد عليك سريعاً عبر واتساب — وهذا التحويل الذكي جزء من الخدمة: البوت لا يخترع إجابات أبداً.";
+  }
+  var box = document.getElementById("messages");
+  function add(text, who) {
+    var div = document.createElement("div");
+    div.className = "msg " + who;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+  function ask(message) {
+    add(message, "user");
+    setTimeout(function () { add(replyFor(message), "bot"); }, 350);
+  }
+  document.getElementById("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("input");
+    var value = input.value.trim();
+    if (!value) return;
+    input.value = "";
+    ask(value);
+  });
+  document.querySelectorAll(".quick button").forEach(function (btn) {
+    btn.addEventListener("click", function () { ask(btn.getAttribute("data-q")); });
+  });
+  add("أهلاً بك! أنا بوت صيدلية النور (مثال). اسألني عن الدوام أو التوصيل أو الأسعار أو الموقع.", "bot");
+</script>
+</body>
+</html>
