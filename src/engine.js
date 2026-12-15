@@ -35,11 +35,38 @@ function normalize(text) {
     .toLowerCase();
 }
 
+/** Strip a leading و/ال so «الاسعار» and «اسعار» meet. */
+function stem(word) {
+  let w = word;
+  if (w.startsWith("و") && w.length > 3) w = w.slice(1);
+  if (w.startsWith("ال") && w.length > 4) w = w.slice(2);
+  return w;
+}
+
+/**
+ * Word-level matching, not raw substring: a keyword word matches a token
+ * when equal after stemming, or when the token extends it («تفتحون» ⊃
+ * «تفتح», «موقعكم» ⊃ «موقع»). Substring matching misfired on «عندكم»
+ * containing «كم» (prices) — suffixes must not trigger an intent.
+ */
+function keywordMatches(tokens, nkw) {
+  const words = nkw.split(" ").map(stem);
+  for (let i = 0; i + words.length <= tokens.length; i++) {
+    const ok = words.every((w, j) => {
+      const t = stem(tokens[i + j]);
+      return t === w || (w.length >= 3 && t.startsWith(w));
+    });
+    if (ok) return true;
+  }
+  return false;
+}
+
 function scoreIntent(normalized, intent) {
+  const tokens = normalized.split(" ").filter(Boolean);
   let score = 0;
   for (const kw of intent.keywords) {
     const nkw = normalize(kw);
-    if (nkw && normalized.includes(nkw)) score += nkw.split(" ").length;
+    if (nkw && keywordMatches(tokens, nkw)) score += nkw.split(" ").length;
   }
   return score;
 }
